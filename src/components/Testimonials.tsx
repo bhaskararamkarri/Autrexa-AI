@@ -6,7 +6,7 @@ const TESTIMONIALS = [
   {
     name: "Sarah Chen",
     role: "COO at NexaLogistics",
-    content: "Autrexa's AI agents have completely transformed our dispatch operations. We've seen a 40% reduction in lead times and our customers are happier than ever.",
+    content: "Outcome Origin's AI agents have completely transformed our dispatch operations. We've seen a 40% reduction in lead times and our customers are happier than ever.",
     avatar: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?q=80&w=256&h=256&auto=format&fit=crop"
   },
   {
@@ -18,7 +18,7 @@ const TESTIMONIALS = [
   {
     name: "Elena Rodriguez",
     role: "Marketing Director at Estetica",
-    content: "The level of personalization the Autrexa agents provide is staggering. Our client retention rates jumped by 25% within the first two months.",
+    content: "The level of personalization the Outcome Origin agents provide is staggering. Our client retention rates jumped by 25% within the first two months.",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=256&h=256&auto=format&fit=crop"
   }
 ];
@@ -55,7 +55,7 @@ export default function Testimonials() {
             transition={{ ...TRANSITION_SMOOTH, delay: 0.2 }}
             className="text-white/50 max-w-2xl mx-auto text-lg"
           >
-            Join the forward-thinking companies that are already scaling with Autrexa AI automation.
+            Join the forward-thinking companies that are already scaling with Outcome Origin automation.
           </motion.p>
         </div>
 

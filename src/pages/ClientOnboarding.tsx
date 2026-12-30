@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  ArrowLeft, ArrowRight, Building2, User, Mail, Phone, 
-  MessageSquare, Briefcase, Rocket, ShieldCheck, Sparkles,
-  CheckCircle2
+  ArrowLeft, ArrowRight, Building2, User, Mail,
+  MessageSquare, Rocket, ShieldCheck, Sparkles,
+  CheckCircle2, Copy, Check
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { saveBrief, type OnboardingBrief } from '../lib/localStore';
 
 export default function ClientOnboarding() {
   const [step, setStep] = useState(1);
+  const [submittedBrief, setSubmittedBrief] = useState<OnboardingBrief | null>(null);
+  const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState({
     companyName: '',
     industry: '',
@@ -17,7 +20,7 @@ export default function ClientOnboarding() {
     phone: '',
     projectScope: 'Automation',
     challenges: '',
-    budget: 'Medium'
+    budget: 'Growth'
   });
   const [errors, setErrors] = useState({
     companyName: false,
@@ -48,9 +51,54 @@ export default function ClientOnboarding() {
         return;
       }
     }
+    if (step === totalSteps) {
+      const saved = saveBrief({
+        companyName: formData.companyName.trim(),
+        contactName: formData.contactName.trim(),
+        email: formData.email.trim(),
+        projectScope: formData.projectScope,
+        challenges: formData.challenges.trim(),
+        budget: formData.budget,
+      });
+      setSubmittedBrief(saved);
+    }
     setStep(s => Math.min(s + 1, totalSteps + 1));
   };
   const prevStep = () => setStep(s => Math.max(s - 1, 1));
+
+  const handleCopySummary = async () => {
+    if (!submittedBrief) return;
+    const text = [
+      `Outcome Origin Brief (${submittedBrief.id})`,
+      `Company: ${submittedBrief.companyName}`,
+      `Contact: ${submittedBrief.contactName} (${submittedBrief.email})`,
+      `Scope: ${submittedBrief.projectScope}`,
+      `Investment Plan: ${submittedBrief.budget}`,
+      `Challenges: ${submittedBrief.challenges || 'Not specified'}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const handleReset = () => {
+    setFormData({
+      companyName: '',
+      industry: '',
+      contactName: '',
+      email: '',
+      phone: '',
+      projectScope: 'Automation',
+      challenges: '',
+      budget: 'Growth'
+    });
+    setSubmittedBrief(null);
+    setStep(1);
+  };
 
   return (
     <div className="min-h-screen bg-background-app pt-32 pb-20 overflow-hidden relative transition-colors duration-300">
@@ -308,16 +356,67 @@ export default function ClientOnboarding() {
               <div className="w-24 h-24 bg-emerald-500/10 border border-emerald-500/20 rounded-[2rem] flex items-center justify-center mx-auto mb-10">
                 <CheckCircle2 className="text-emerald-400" size={48} />
               </div>
-              <h2 className="text-6xl font-bold mb-6 tracking-tighter">Brief Received.</h2>
-              <p className="text-slate-400 text-xl max-w-md mx-auto mb-12">
-                Our AI strategy team is reviewing your profile. You'll receive a custom automation roadmap within 24 hours.
+              <h2 className="text-5xl md:text-6xl font-bold mb-4 tracking-tighter">Brief Saved.</h2>
+              <p className="text-slate-400 text-lg max-w-md mx-auto mb-8">
+                Your project brief is saved in this browser and ready to review in the Agency Portal.
               </p>
-              <Link 
-                to="/" 
-                className="inline-flex items-center gap-2 px-8 py-4 bg-white text-black rounded-xl font-bold hover:scale-110 transition-all shadow-2xl"
-              >
-                Back to Dashboard
-              </Link>
+
+              {submittedBrief && (
+                <div className="text-left max-w-lg mx-auto mb-10 p-6 rounded-3xl bg-white/[0.04] border border-white/10 space-y-3">
+                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                    <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Reference ID</span>
+                    <span className="font-mono text-sm font-bold text-indigo-400">{submittedBrief.id}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <span className="text-xs text-slate-500 block">Company</span>
+                      <span className="font-semibold text-white">{submittedBrief.companyName}</span>
+                    </div>
+                    <div>
+                      <span className="text-xs text-slate-500 block">Contact</span>
+                      <span className="font-semibold text-white">{submittedBrief.contactName}</span>
+                    </div>
+                    <div>
+                      <span className="text-xs text-slate-500 block">Objective</span>
+                      <span className="font-semibold text-indigo-300">{submittedBrief.projectScope}</span>
+                    </div>
+                    <div>
+                      <span className="text-xs text-slate-500 block">Plan</span>
+                      <span className="font-semibold text-emerald-400">{submittedBrief.budget}</span>
+                    </div>
+                  </div>
+                  {submittedBrief.challenges && (
+                    <div className="pt-2 border-t border-white/5">
+                      <span className="text-xs text-slate-500 block mb-1">Challenges</span>
+                      <p className="text-sm text-slate-300">{submittedBrief.challenges}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <button
+                  type="button"
+                  onClick={handleCopySummary}
+                  className="inline-flex items-center gap-2 px-6 py-4 bg-white/5 border border-white/10 text-white rounded-xl font-bold hover:bg-white/10 transition-all"
+                >
+                  {copied ? <Check size={18} className="text-emerald-400" /> : <Copy size={18} />}
+                  {copied ? 'Copied Summary' : 'Copy Summary'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-2 px-6 py-4 bg-white/5 border border-white/10 text-white rounded-xl font-bold hover:bg-white/10 transition-all"
+                >
+                  Submit Another
+                </button>
+                <Link 
+                  to="/" 
+                  className="inline-flex items-center gap-2 px-8 py-4 bg-white text-black rounded-xl font-bold hover:scale-105 transition-all shadow-2xl"
+                >
+                  Back to Home
+                </Link>
+              </div>
             </motion.div>
           )}
         </div>

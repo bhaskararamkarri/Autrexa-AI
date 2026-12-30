@@ -1,15 +1,13 @@
 import { motion } from 'motion/react';
-import { Menu, X, ArrowRight, Sparkles, Sun, Moon } from 'lucide-react';
+import { Menu, X, ArrowRight, Sparkles } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { TRANSITION_SMOOTH } from '../lib/animations';
-import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -70,7 +68,7 @@ export default function Navbar() {
           aria-label="Go to homepage"
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleNavClick('/'); }}
         >
-          <span className="text-lg md:text-xl font-semibold tracking-tight uppercase">AUTREXA <span className="text-indigo-400 font-bold">AI</span></span>
+          <span className="text-lg md:text-xl font-semibold tracking-tight uppercase">OUTCOME <span className="text-indigo-400 font-bold">ORIGIN</span></span>
         </div>
 
         <div className="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-400" role="navigation" aria-label="Main navigation">
@@ -86,14 +84,6 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-4">
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-full hover:bg-slate-500/10 transition-colors text-slate-400 hover:text-indigo-400"
-            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-          >
-            {theme === 'light' ? <Moon size={20} aria-hidden="true" /> : <Sun size={20} aria-hidden="true" />}
-          </button>
           <button 
             onClick={() => handleNavClick('#pricing')}
             className="hidden lg:flex items-center gap-2 px-5 py-1.5 bg-text-app text-background-app rounded-full text-sm font-bold hover:opacity-90 transition-all"

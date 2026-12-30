@@ -12,7 +12,6 @@ import ClientDashboard from './pages/ClientDashboard';
 import Footer from './components/Footer';
 import SmoothScroll from './components/SmoothScroll';
 import ScrollHandler from './components/ScrollHandler';
-import ChatWidget from './components/ChatWidget';
 import CustomCursor from './components/CustomCursor';
 import { Routes, Route } from 'react-router-dom';
 
@@ -38,7 +37,6 @@ export default function App() {
           </main>
 
           <Footer />
-          <ChatWidget />
         </div>
       </SmoothScroll>
     </ThemeProvider>
